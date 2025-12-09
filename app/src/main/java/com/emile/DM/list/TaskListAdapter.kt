@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import android.view.View
 import android.view.ViewGroup
 import android.view.LayoutInflater
+import android.widget.ImageButton
 import com.emile.DM.R
 import android.widget.TextView
 
@@ -19,12 +20,16 @@ object TasksListCallback : DiffUtil.ItemCallback<Task>() {
     }
 }
 class TaskListAdapter : ListAdapter<Task, TaskListAdapter.TaskViewHolder>(TasksListCallback) {
+
+    var onClickDelete : (Task) -> Unit = {};
     inner class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val textView = itemView.findViewById<TextView>(R.id.task_title);
         fun bind(task: Task) {
             // on affichera les données ici
             val text = "Task id : " + task.id + ", Title : " + task.title + "\nDescription : " + task.description;
             textView.text = text;
+            val deleteButton = itemView.findViewById<ImageButton>(R.id.imageButton)
+            deleteButton.setOnClickListener {onClickDelete(task)}
         }
     }
 

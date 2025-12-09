@@ -9,10 +9,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.emile.DM.R
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
+
 class TaskListFragment : Fragment() {
     private var taskList = //listOf("A", "BB", "CCC")
-        listOf(Task(1, "A", "Test"), Task(2, "BB"), Task(3, "CCC"))
+        mutableListOf(Task(1, "A", "Test"), Task(2, "BB"), Task(3, "CCC"))
     private val adapter = TaskListAdapter();
+    private var maxId = taskList.size;
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -28,14 +30,20 @@ class TaskListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView);
         val button = view.findViewById<FloatingActionButton>(R.id.floatingActionButton)
+
         button.setOnClickListener{addTask()}
+        adapter.onClickDelete = {task ->
+            taskList.remove(task);
+            refreshAdapter();
+        }
+
         recyclerView.adapter = adapter;
     }
 
     fun addTask() {
         // Instanciation d'un objet task avec des données préremplies:
-        val newTask = Task(id = taskList.size + 1, title = "Task ${taskList.size + 1}")
-        taskList = taskList + newTask
+        val newTask = Task(id = ++maxId, title = "Task ${maxId}")
+        taskList.add(newTask)
         refreshAdapter();
     }
 

@@ -3,4 +3,5 @@
     <string name="task_1">AAAA</string>
     <string name="task_2">BBBB</string>
     <string name="task_3">CCCC</string>
+    <string name="title_activity_compose">ComposeActivity</string>
 </resources>

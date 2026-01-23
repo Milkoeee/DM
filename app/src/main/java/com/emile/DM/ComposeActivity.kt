@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -107,10 +108,20 @@ fun ListPreview() {
     }
 }
 
-/*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
+    var showLegacy by remember { mutableStateOf(false) }
+    if (showLegacy) {
+        LegacyApp(onBackToCalendar = { showLegacy = false })
+    } else {
+        CalendarApp(onGoLegacy = { showLegacy = true })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LegacyApp(onBackToCalendar: () -> Unit) {
     val context = LocalContext.current
     var user: User? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) { // ici on est dans un scope "suspend"
@@ -119,17 +130,27 @@ fun App() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text("${user?.name}") }, actions = {
-                IconButton(onClick = {
-                    val intent = Intent(context, MainActivity::class.java)
-                    context.startActivity(intent)
-                }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "go to classic app"
-                    )
-                }
-            })
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = onBackToCalendar) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to new app"
+                        )
+                    }
+                },
+                title = { Text(user?.name ?: "") },
+                actions = {
+                    IconButton(onClick = {
+                        val intent = Intent(context, MainActivity::class.java)
+                        context.startActivity(intent)
+                    }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "go to classic app"
+                        )
+                    }
+                })
 
         }
     ) { innerPadding ->
@@ -138,30 +159,43 @@ fun App() {
         )
     }
 }
-*/
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
-fun App() {
+fun CalendarApp(onGoLegacy: () -> Unit) {
     val backStack = rememberNavBackStack(MonthScreen(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.yearMonth))
 
-    NavDisplay(
-        backStack = backStack,
-        entryProvider = entryProvider {
-            entry<MonthScreen> { MonthlyScreen(
-                month = it.month,
-                onNavBack = { backStack[backStack.lastIndex] =
-                    MonthScreen(it.month.minus(1, DateTimeUnit.MONTH)) },
-                onNavForward = {backStack[backStack.lastIndex] =
-                    MonthScreen(it.month.plus(1, DateTimeUnit.MONTH)) },
-                onClickDetail = { dayIndex -> 
-                    val date = LocalDate(it.month.year, it.month.month, dayIndex + 1)
-                    backStack.add(DetailScreen(date))
-                }
-            )}
-            entry<DetailScreen> { DetailsScreen(it.date, onNavBack = { backStack.removeAt(backStack.lastIndex) })}
+    Box(modifier = Modifier.fillMaxSize()) {
+        NavDisplay(
+            backStack = backStack,
+            entryProvider = entryProvider {
+                entry<MonthScreen> { MonthlyScreen(
+                    month = it.month,
+                    onNavBack = { backStack[backStack.lastIndex] =
+                        MonthScreen(it.month.minus(1, DateTimeUnit.MONTH)) },
+                    onNavForward = {backStack[backStack.lastIndex] =
+                        MonthScreen(it.month.plus(1, DateTimeUnit.MONTH)) },
+                    onClickDetail = { dayIndex -> 
+                        val date = LocalDate(it.month.year, it.month.month, dayIndex + 1)
+                        backStack.add(DetailScreen(date))
+                    }
+                )}
+                entry<DetailScreen> { DetailsScreen(it.date, onNavBack = { backStack.removeAt(backStack.lastIndex) })}
+            }
+        )
+
+        FloatingActionButton(
+            onClick = onGoLegacy,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Open old version"
+            )
         }
-    )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
